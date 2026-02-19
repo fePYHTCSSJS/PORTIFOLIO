@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Felipe Ferreira — Desenvolvedor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #00e5a0;
+    --accent2: #7c6aff;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.25s ease;
+    opacity: 0.5;
+  }
+
+ 
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 24px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800; font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 40px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .hero-blob {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+  }
+  .blob1 {
+    background: radial-gradient(circle, rgba(0,229,160,0.12), transparent 70%);
+    top: -100px; right: -100px;
+    animation: floatBlob 10s ease-in-out infinite;
+  }
+  .blob2 {
+    background: radial-gradient(circle, rgba(124,106,255,0.1), transparent 70%);
+    bottom: -200px; left: -100px;
+    animation: floatBlob 13s ease-in-out infinite reverse;
+  }
+
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, -30px) scale(1.1); }
+  }
+
+  .hero-tag {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -3px;
+    color: #fff;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-name .accent-word { color: var(--accent); }
+
+  .hero-sub {
+    margin-top: 36px;
+    max-width: 480px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 52px;
+    display: flex; gap: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    border-radius: 2px;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.25s;
+    display: inline-block;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 500;
+  }
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(0,229,160,0.3);
+  }
+  .btn-outline {
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-status {
+    position: absolute; bottom: 60px; right: 60px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--muted);
+    opacity: 0; animation: fadeUp 0.8s 1s forwards;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,229,160,0.4); }
+    50% { opacity: 0.6; box-shadow: 0 0 0 6px rgba(0,229,160,0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+
+  section { padding: 100px 60px; }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 64px;
+  }
+
+
+  .about { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .about-text p { font-size: 15px; line-height: 1.9; color: var(--muted); margin-bottom: 20px; }
+  .about-text p strong { color: var(--text); font-weight: 400; }
+  .about-info { display: flex; flex-direction: column; gap: 20px; }
+  .info-item {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex; gap: 16px; align-items: flex-start;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .info-item:hover { border-color: var(--accent); transform: translateX(4px); }
+  .info-icon { font-size: 20px; min-width: 28px; }
+  .info-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+  .info-value { font-size: 14px; color: var(--text); }
+
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .skill-card {
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-icon { font-size: 28px; margin-bottom: 16px; }
+  .skill-name { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: #fff; margin-bottom: 8px; }
+  .skill-level {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); padding: 3px 8px;
+    border: 1px solid rgba(0,229,160,0.3);
+    border-radius: 2px; display: inline-block;
+  }
+
+
+  .soft-skills { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+  .soft-tag {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px; color: var(--muted);
+    transition: all 0.3s;
+  }
+  .soft-tag:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  
+  .experience { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 10px; bottom: 10px;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item {
+    position: relative; margin-bottom: 60px;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.6s ease;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-dot {
+    position: absolute; left: -46px; top: 6px;
+    width: 12px; height: 12px;
+    border: 2px solid var(--accent);
+    border-radius: 50%; background: var(--bg);
+    transition: background 0.3s;
+  }
+  .timeline-item:hover .timeline-dot { background: var(--accent); }
+  .timeline-period {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .timeline-role {
+    font-family: var(--font-display); font-size: 22px; font-weight: 700;
+    color: #fff; margin-bottom: 6px; letter-spacing: -0.5px;
+  }
+  .timeline-company { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  .timeline-desc {
+    font-size: 13px; line-height: 1.8; color: var(--muted);
+    max-width: 600px;
+  }
+
+
+  .edu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .edu-card {
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+  }
+  .edu-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+  .edu-card::after {
+    content: '';
+    position: absolute; bottom: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(124,106,255,0.1), transparent 70%);
+  }
+  .edu-year { font-size: 11px; color: var(--accent2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+  .edu-course { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .edu-school { font-size: 13px; color: var(--muted); }
+
+
+  .contact { text-align: center; }
+  .contact-title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800; letter-spacing: -3px;
+    color: #fff; margin-bottom: 24px; line-height: 1;
+  }
+  .contact-title span { color: var(--accent); }
+  .contact-sub { font-size: 14px; color: var(--muted); margin-bottom: 52px; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .contact-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .contact-link {
+    padding: 16px 36px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text);
+    text-decoration: none; font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.3s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,229,160,0.1); }
+
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    section { padding: 80px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .hero-status { right: 24px; bottom: 40px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">FF.</div>
+  <div class="nav-links">
+    <a href="#sobre">Sobre</a>
+    <a href="#habilidades">Habilidades</a>
+    <a href="#experiencia">Experiência</a>
+    <a href="#educacao">Educação</a>
+    <a href="#contato">Contato</a>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-blob blob1"></div>
+  <div class="hero-blob blob2"></div>
+
+  <p class="hero-tag">// dev & suporte técnico · Santo Anastácio, SP</p>
+  <h1 class="hero-name">
+    Felipe<br><span class="accent-word">Ferreira.</span>
+  </h1>
+  <p class="hero-sub">
+    Estudante de Análise e Desenvolvimento de Sistemas com experiência em suporte técnico e habilidades em desenvolvimento web. Buscando minha primeira oportunidade na área de TI e desenvolvimento.
+  </p>
+  <div class="hero-actions">
+    <a href="#contato" class="btn btn-primary">Entrar em contato</a>
+    <a href="#experiencia" class="btn btn-outline">Ver experiências</a>
+  </div>
+
+  <div class="hero-status">
+    <div class="status-dot"></div>
+    Disponível para oportunidades
+  </div>
+</section>
+
+
+<section class="about" id="sobre">
+  <p class="section-label">01 — Sobre</p>
+  <h2 class="section-title">Quem sou eu</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Tenho 23 anos e sou apaixonado por tecnologia desde cedo. Atualmente cursando <strong>Análise e Desenvolvimento de Sistemas</strong> na UNOESTE, com previsão de conclusão em 2026.</p>
+      <p>Minha trajetória profissional me proporcionou experiências diversas — desde suporte técnico em telecomunicações até logística e produção — o que me deu <strong>visão analítica, resiliência e facilidade de adaptação</strong> a diferentes ambientes.</p>
+      <p>Agora estou focado em consolidar minha carreira na área de <strong>desenvolvimento de sistemas e TI</strong>, aplicando o que aprendo na faculdade em projetos reais.</p>
+    </div>
+    <div class="about-info">
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div>
+          <div class="info-label">Localização</div>
+          <div class="info-value">Santo Anastácio, SP — Brasil</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🎓</div>
+        <div>
+          <div class="info-label">Formação</div>
+          <div class="info-value">ADS — UNOESTE (em andamento)</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div>
+          <div class="info-label">Telefone</div>
+          <div class="info-value">(18) 98199-3326</div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">✉️</div>
+        <div>
+          <div class="info-label">E-mail</div>
+          <div class="info-value">f.ferreirasts@outlook.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="habilidades">
+  <p class="section-label">02 — Habilidades</p>
+  <h2 class="section-title">Tech stack</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-name">HTML</div>
+      <span class="skill-level">Intermediário</span>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🎨</div>
+      <div class="skill-name">CSS</div>
+      <span class="skill-level">Intermediário</span>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-name">JavaScript</div>
+      <span class="skill-level">Intermediário</span>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🐍</div>
+      <div class="skill-name">Python</div>
+      <span class="skill-level">Básico</span>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">📊</div>
+      <div class="skill-name">Pacote Office</div>
+      <span class="skill-level">Avançado</span>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🔧</div>
+      <div class="skill-name">Suporte Técnico</div>
+      <span class="skill-level">Experiente</span>
+    </div>
+  </div>
+
+  <div style="margin-top: 60px;">
+    <p class="section-label" style="margin-bottom: 12px;">// soft skills</p>
+    <div class="soft-skills">
+      <span class="soft-tag">Fácil adaptação</span>
+      <span class="soft-tag">Trabalho em equipe</span>
+      <span class="soft-tag">Proativo</span>
+      <span class="soft-tag">Organizado</span>
+      <span class="soft-tag">Comunicação</span>
+      <span class="soft-tag">Resolução de problemas</span>
+    </div>
+  </div>
+</section>
+
+
+<section class="experience" id="experiencia">
+  <p class="section-label">03 — Experiência</p>
+  <h2 class="section-title">Jornada</h2>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">Jul 2024 — Atual</div>
+      <div class="timeline-role">Auxiliar de Produção</div>
+      <div class="timeline-company">MAC Artigos Hospitalares (Grupo Oxetil) · Santo Anastácio, SP</div>
+      <div class="timeline-desc">Atuação no setor de produção de artigos hospitalares, desenvolvendo atenção a processos, controle de qualidade e capacidade de trabalhar sob pressão em ambiente industrial regulado.</div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">Out 2023 — Mai 2024</div>
+      <div class="timeline-role">Auxiliar de Expedição</div>
+      <div class="timeline-company">Facholi Sementes e Nutrição · Santo Anastácio, SP</div>
+      <div class="timeline-desc">Controle e organização de expedição de produtos, gestão de estoque, uso de ferramentas do Pacote Office para registros e acompanhamento de cargas.</div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">Dez 2021 — Abr 2023</div>
+      <div class="timeline-role">Empacotador e Repositor</div>
+      <div class="timeline-company">Supermercado Ulian · Santo Anastácio, SP</div>
+      <div class="timeline-desc">Reposição e organização de produtos, atendimento ao cliente e controle de validade. Desenvolvimento de agilidade, organização e trabalho em equipe em ambiente de alto fluxo.</div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">Dez 2020 — Set 2021</div>
+      <div class="timeline-role">Analista de Suporte Técnico</div>
+      <div class="timeline-company">ASSIM Telecom · Santo Anastácio, SP</div>
+      <div class="timeline-desc">Suporte técnico a clientes de telecomunicações, diagnóstico e resolução de problemas em redes e equipamentos. Primeira experiência direta com TI, desenvolvendo raciocínio lógico e habilidade para análise e solução de problemas técnicos.</div>
+    </div>
+
+  </div>
+</section>
+
+
+<section id="educacao">
+  <p class="section-label">04 — Educação</p>
+  <h2 class="section-title">Formação</h2>
+  <div class="edu-cards">
+    <div class="edu-card">
+      <div class="edu-year">2025 — 2026 (em andamento)</div>
+      <div class="edu-course">Análise e Desenvolvimento de Sistemas</div>
+      <div class="edu-school">Universidade do Oeste Paulista — UNOESTE · Tecnólogo (3° termo)</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">Concluído em 2019</div>
+      <div class="edu-course">Ensino Médio Completo</div>
+      <div class="edu-school">SESI · Santo Anastácio, SP</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="contact" id="contato">
+  <p class="section-label" style="text-align:center;">05 — Contato</p>
+  <h2 class="contact-title">Vamos <span>conversar?</span></h2>
+  <p class="contact-sub">Estou aberto a oportunidades em TI e desenvolvimento. Entre em contato e vamos trocar uma ideia!</p>
+  <div class="contact-links">
+    <a href="mailto:f.ferreirasts@outlook.com" class="contact-link">
+      <span>✉️</span> lipe13132@gmail.com
+    </a>
+    <a href="tel:+5518981993326" class="contact-link">
+      <span>📱</span> (18) 98199-3326
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Felipe Ferreira dos Santos</span>
+  <span>Santo Anastácio, SP — Brasil</span>
+</footer>
+
+<script>
+
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX - 6 + 'px';
+    cursor.style.top = mouseY - 6 + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX - 18) * 0.12;
+    ringY += (mouseY - ringY - 18) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .skill-card, .info-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.transform = 'scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+    });
+  });
+
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 150);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.timeline-item').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
